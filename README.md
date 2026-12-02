@@ -1,15 +1,14 @@
 # cs16-macos-rust — Counter-Strike 1.6, native on macOS
 
-The command itself keeps the short name `cs16-native`.
+Counter-Strike 1.6 running natively on Apple Silicon — no Rosetta, no Wine —
+with a Rust launcher (the `cs16-native` command) that installs the engine,
+hosts multiplayer lobbies as Docker dedicated servers, and starts the game.
+Just playing? Grab **CS16.dmg** from
+[Releases](../../releases) — no repo, Homebrew or Docker needed.
 
 **You need your own copy of Counter-Strike's game files** — this repo and its
 releases contain no Valve data (see [Game data](#game-data)). The launcher is
 MIT; the engine and client it installs are GPL projects, credited below.
-
-The native macOS (Apple Silicon) version of the CS 1.6 lobby setup in
-`../cs16-browser`. Instead of running the game as WebAssembly in a browser tab,
-the real engine runs as a native arm64 app — no browser, no Rosetta, no Wine —
-with much better performance, raw mouse input and native fullscreen.
 
 Built from:
 
@@ -41,24 +40,29 @@ cargo build --release
 | `cs16-native setup` | Install the native engine (runs automatically when needed) |
 | `cs16-native setup --source` | Build the engine from the pinned sources instead |
 | `cs16-native dmg` | Package a double-clickable **CS 1.6.app** into `dist/CS16.dmg` |
+| `cs16-native dmg --with-game-data` | Same, with your game data baked in — private sharing only |
 
 `setup` downloads the pinned, checksum-verified engine release (~21 MB, no
-Valve data in it), unpacks it into `engine/` and links in the game data from
-`../game` (unpacking `../cs16-browser/gamefiles.zip` first if needed). After
-that, launching is instant. `setup --source` compiles the same pinned engine
-and client versions from source instead (installs cmake/sdl3/freetype/libpng
-via Homebrew; takes a few minutes).
+Valve data in it), unpacks it into `engine/` and links in your game data from
+`../game` (see [Game data](#game-data)). After that, launching is instant.
+`setup --source` compiles the same pinned engine and client versions from
+source instead (installs cmake/sdl3/freetype/libpng via Homebrew; takes a few
+minutes).
 
-## Plays together with the browser version
+## Multiplayer
 
-Lobbies are the **same Docker dedicated servers** (`cs16-server:arm64`, UDP
-`27100+slot`, same labels, same `../game` data mount) the browser version uses,
-so:
+Each lobby is a native ARM64 dedicated server in Docker (image
+`cs16-server:arm64`, UDP port `27100+slot`), with lag compensation and
+100-tick rates preconfigured. Friends join over plain UDP:
+`cs16-native join <your-ip>:<port>` if they have this repo, the F1 console
+(`connect <ip>:<port>`) or `open -a "CS 1.6" --args +connect <ip>:<port>` if
+they installed the DMG.
 
-- a lobby opened here shows up on the browser lobby page, and vice versa;
-- native and browser players fight on the same server;
-- friends on your Wi-Fi who have this folder join with
-  `cs16-native join <your-ip>:<port>`, everyone else uses the browser link.
+The lobbies also interoperate with a companion project of ours that serves the
+same servers to **web browsers** (the game as WebAssembly behind a lobby page,
+for friends without a Mac): both use the same container labels, ports and
+`../game` mount, so lobbies made by either show up in both and native and
+browser players fight on the same server.
 
 ## Layout
 
@@ -103,9 +107,11 @@ and Docker.
 
 ## Game data
 
-The tooling expects your own Counter-Strike files (`valve/` + `cstrike/`) in
-`../game` next to this folder, or a `gamefiles.zip` of them in
-`../cs16-browser` — they are never part of this repo or its releases.
+The tooling expects your own Counter-Strike files in `../game` next to this
+folder — the `valve/` and `cstrike/` directories from any Counter-Strike
+install (Steam on this Mac, or copied from a PC). They are never part of this
+repo or its releases. The DMG app is the exception: it asks for them itself on
+first launch.
 
 ## Performance
 
