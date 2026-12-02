@@ -1,12 +1,12 @@
 // Package the game as a double-clickable "CS 1.6.app" in a DMG.
 //
-//   dmg                   -> dist/CS16.dmg: engine + CS16Client only, NO Valve
-//                            data. Safe to publish. On first launch the app
-//                            imports valve/ + cstrike/ from the player's own
-//                            copy (Steam install, or a chosen folder).
-//   dmg --with-game-data  -> dist/CS16-with-game-data.dmg: everything baked
-//                            in, zero first-run steps. Contains your own game
-//                            files: share privately, never publish it.
+//   dmg                   -> dist/CS16.dmg: everything baked in, zero
+//                            first-run steps. Contains your own game files:
+//                            share privately, never publish it.
+//   dmg --public          -> dist/CS16-public.dmg: engine + CS16Client only,
+//                            NO Valve data. Safe to publish. On first launch
+//                            the app imports valve/ + cstrike/ from the
+//                            player's own copy (Steam install, or a folder).
 //
 // Settings, screenshots and imported/downloaded files go to
 // ~/Library/Application Support/CS16 on the machine the app runs on.
@@ -126,7 +126,7 @@ exec ./xash3d -game cstrike -console "$@"
 
     say("Building the DMG...");
     let _ = std::os::unix::fs::symlink("/Applications", stage.join("Applications"));
-    let dmg = dist.join(if with_data { "CS16-with-game-data.dmg" } else { "CS16.dmg" });
+    let dmg = dist.join(if with_data { "CS16.dmg" } else { "CS16-public.dmg" });
     let _ = fs::remove_file(&dmg);
     run(
         "hdiutil",

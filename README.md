@@ -6,8 +6,9 @@ hosts multiplayer lobbies as Docker dedicated servers, and starts the game.
 Just playing? Grab **CS16.dmg** from
 [Releases](../../releases) — no repo, Homebrew or Docker needed.
 
-**You need your own copy of Counter-Strike's game files** — this repo and its
-releases contain no Valve data (see [Game data](#game-data)). The launcher is
+This repo is **private**: its DMG and releases carry the owner's own game
+data for personal use. The publishable, Valve-data-free build is
+`cs16-native dmg --public` (see [Game data](#game-data)). The launcher is
 MIT; the engine and client it installs are GPL projects, credited below.
 
 Built from:
@@ -39,8 +40,8 @@ cargo build --release
 | `cs16-native stop` | Stop all CS servers/containers |
 | `cs16-native setup` | Install the native engine (runs automatically when needed) |
 | `cs16-native setup --source` | Build the engine from the pinned sources instead |
-| `cs16-native dmg` | Package a double-clickable **CS 1.6.app** into `dist/CS16.dmg` |
-| `cs16-native dmg --with-game-data` | Same, with your game data baked in — private sharing only |
+| `cs16-native dmg` | Package a double-clickable **CS 1.6.app** into `dist/CS16.dmg`, game data baked in — private sharing only |
+| `cs16-native dmg --public` | Engine-only `dist/CS16-public.dmg`, no Valve data — publishable |
 
 `setup` downloads the pinned, checksum-verified engine release (~21 MB, no
 Valve data in it), unpacks it into `engine/` and links in your game data from
@@ -79,13 +80,10 @@ static crosshair, 100-tick rates) — edit freely, it runs on every launch.
 
 ## DMG install (no repo needed to play)
 
-`cs16-native dmg` builds `dist/CS16.dmg` (~21 MB): a double-clickable
+`cs16-native dmg` builds `dist/CS16.dmg` (~300 MB): a double-clickable
 **CS 1.6.app** for any Apple Silicon Mac (macOS 15+) — no Homebrew, Docker or
-this repo needed. It contains the engine and CS16Client only, **no Valve
-files**, so it's safe to publish: on first launch it imports `valve/` +
-`cstrike/` once from the player's own copy of Counter-Strike (a Steam install
-is found automatically — Counter-Strike downloads in Steam even though Steam
-can't run it — or any Half-Life folder copied from a PC, Mac or USB stick).
+this repo needed, and zero first-run steps: the game data is baked in. That
+means it contains your own Valve files — share it privately, never publish it.
 
 It opens at the main menu; join a lobby from the F1 console with
 `connect <host-ip>:<port>`, or launch connected directly:
@@ -98,9 +96,12 @@ Settings, imported data and downloaded maps live in
 `~/Library/Application Support/CS16`. The app is ad-hoc signed, so on first
 open macOS may require **System Settings → Privacy & Security → Open Anyway**.
 
-`cs16-native dmg --with-game-data` instead bakes your game data in
-(`dist/CS16-with-game-data.dmg`, ~300 MB, zero first-run steps) — that one
-contains your own Valve files, so share it privately, never publish it.
+`cs16-native dmg --public` instead builds an engine-only
+`dist/CS16-public.dmg` (~21 MB) with **no Valve files** — safe to publish: on
+first launch it imports `valve/` + `cstrike/` once from the player's own copy
+of Counter-Strike (a Steam install is found automatically — Counter-Strike
+downloads in Steam even though Steam can't run it — or any Half-Life folder
+copied from a PC, Mac or USB stick).
 
 Either way the app is just the player side; hosting lobbies needs this repo
 and Docker.
@@ -109,8 +110,9 @@ and Docker.
 
 The tooling expects your own Counter-Strike files in `../game` next to this
 folder — the `valve/` and `cstrike/` directories from any Counter-Strike
-install (Steam on this Mac, or copied from a PC). They are never part of this
-repo or its releases. The DMG app is the exception: it asks for them itself on
+install (Steam on this Mac, or copied from a PC). They are never committed to
+this repo; the default DMG bakes them in (which is why the repo stays
+private), while the `--public` DMG ships none and asks for them itself on
 first launch.
 
 ## Performance
