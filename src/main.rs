@@ -3,6 +3,7 @@
 // The game engine is Xash3D FWGS + CS16Client, built once for Apple Silicon by
 // `setup`. Lobbies are the same Docker dedicated servers the browser version
 // uses, so both versions can play together on the same server.
+mod dmg;
 mod docker;
 mod launch;
 mod setup;
@@ -26,6 +27,8 @@ USAGE
   cs16-native stop            Stop all CS servers/containers
   cs16-native setup           Install the native engine (runs automatically when needed)
   cs16-native setup --source  Build the engine from the pinned sources instead
+  cs16-native dmg             Package a double-clickable CS 1.6.app into dist/CS16.dmg
+                              (contains your game files: share privately, never publish)
 
 Friends on the same Wi-Fi join with:  cs16-native join <your-ip>:<lobby-port>
 (or in the browser version's lobby page, since lobbies are shared).";
@@ -44,6 +47,7 @@ fn main() {
         "close" => cmd_close(rest),
         "stop" => docker::ensure_docker().and_then(|_| docker::stop_all()),
         "setup" => setup::setup(rest.first().map(String::as_str) == Some("--source")),
+        "dmg" => dmg::make_dmg(),
         "help" | "-h" | "--help" => {
             println!("{HELP}");
             Ok(())

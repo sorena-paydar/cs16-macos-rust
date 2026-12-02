@@ -36,6 +36,7 @@ cargo build --release
 | `cs16-native stop` | Stop all CS servers/containers |
 | `cs16-native setup` | Install the native engine (runs automatically when needed) |
 | `cs16-native setup --source` | Build the engine from the pinned sources instead |
+| `cs16-native dmg` | Package a double-clickable **CS 1.6.app** into `dist/CS16.dmg` |
 
 `setup` downloads the pinned, checksum-verified engine release (~21 MB, no
 Valve data in it), unpacks it into `engine/` and links in the game data from
@@ -67,6 +68,26 @@ userdata/   everything the game writes: config.cfg, screenshots (gitignored)
 
 In-game defaults live in `userdata/cstrike/userconfig.cfg` (console on **F1**,
 static crosshair, 100-tick rates) — edit freely, it runs on every launch.
+
+## DMG install
+
+`cs16-native dmg` builds `dist/CS16.dmg` (~300 MB): a self-contained
+**CS 1.6.app** with the engine *and* the game data baked in — drag it to
+Applications on any Apple Silicon Mac (macOS 15+), no Homebrew, Docker or this
+repo needed. It opens at the main menu; join a lobby from the F1 console with
+`connect <host-ip>:<port>`, or launch connected directly:
+
+```sh
+open -a "CS 1.6" --args +connect <host-ip>:<port>
+```
+
+Settings and downloaded maps live in `~/Library/Application Support/CS16`.
+The app is ad-hoc signed, so on first open macOS may require
+**System Settings → Privacy & Security → Open Anyway**.
+
+**The DMG contains your own Valve game files — share it privately with people
+who'd play on your server, never publish it.** (Hosting lobbies still needs
+this repo + Docker; the app is just the player side.)
 
 ## Performance
 

@@ -126,21 +126,8 @@ fn link_game_data() -> Result<()> {
     Ok(())
 }
 
-fn write_userdata() -> Result<()> {
-    let data = userdata_dir();
-    fs::create_dir_all(data.join("cstrike")).map_err(|e| e.to_string())?;
-    // The CS game code dlopens filesystem_stdio from the working directory
-    // (which the engine sets to the writable dir); without this link the game
-    // crashes on map load.
-    let fslink = data.join("filesystem_stdio.dylib");
-    let _ = fs::remove_file(&fslink);
-    symlink(engine_dir().join("filesystem_stdio.dylib"), &fslink).map_err(|e| e.to_string())?;
-    // Executed on every launch; config.cfg stays the player's own.
-    let usercfg = data.join("cstrike").join("userconfig.cfg");
-    if !usercfg.exists() {
-        fs::write(
-            &usercfg,
-            r#"// cs16-native defaults (edit freely; runs on every launch)
+/// In-game defaults, executed on every launch; config.cfg stays the player's own.
+pub const USERCONFIG: &str = r#"// cs16-native defaults (edit freely; runs on every launch)
 bind "F1" "toggleconsole"
 // static CS16Client crosshair
 xhair_enable "1"
@@ -159,9 +146,20 @@ ex_interp "0.01"
 // uncapped rendering: vsync off, 200 fps (the engine's cap without fps_override)
 gl_vsync "0"
 fps_max "200"
-"#,
-        )
-        .map_err(|e| e.to_string())?;
+"#;
+
+fn write_userdata() -> Result<()> {
+    let data = userdata_dir();
+    fs::create_dir_all(data.join("cstrike")).map_err(|e| e.to_string())?;
+    // The CS game code dlopens filesystem_stdio from the working directory
+    // (which the engine sets to the writable dir); without this link the game
+    // crashes on map load.
+    let fslink = data.join("filesystem_stdio.dylib");
+    let _ = fs::remove_file(&fslink);
+    symlink(engine_dir().join("filesystem_stdio.dylib"), &fslink).map_err(|e| e.to_string())?;
+    let usercfg = data.join("cstrike").join("userconfig.cfg");
+    if !usercfg.exists() {
+        fs::write(&usercfg, USERCONFIG).map_err(|e| e.to_string())?;
     }
     Ok(())
 }
