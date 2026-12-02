@@ -144,6 +144,7 @@ pub fn create_lobby(name: &str, map: &str, maxplayers: u32) -> Result<Lobby> {
         return Err(format!("At most {MAX_LOBBIES} lobbies at a time"));
     }
     let game = game_dir();
+    let cfg = write_lobby_cfg(slot, &name)?;
     say(&format!("Opening lobby {slot}: \"{name}\" on {map} ({maxplayers} players)..."));
     run(
         "docker",
@@ -161,6 +162,11 @@ pub fn create_lobby(name: &str, map: &str, maxplayers: u32) -> Result<Lobby> {
             "--label", &format!("cs.maxplayers={maxplayers}"),
             "-p", &format!("{}:27015/udp", UDP_BASE + slot as u16),
             "-v", &format!("{}:/gamedata:ro", game.display()),
+            // server.cfg is exec'd on every map start, so it's the only place
+            // settings stick; mount ours over the image's to name the server
+            // after the lobby (the image's own cfg calls every lobby
+            // "CS 1.6 Lobby") while keeping its tuned rates.
+            "-v", &format!("{}:/xash/cstrike/server.cfg:ro", cfg.display()),
             IMAGE, "+maxplayers", &maxplayers.to_string(), "+map", map,
         ],
     )?;
@@ -173,6 +179,45 @@ pub fn create_lobby(name: &str, map: &str, maxplayers: u32) -> Result<Lobby> {
         status: "starting".into(),
         slot,
     })
+}
+
+/// The per-lobby server.cfg, mounted over the image's own. Same tuned values
+/// as the image ships (100-tick rates, lag compensation), plus the lobby's
+/// name as the hostname shown in server browsers.
+fn write_lobby_cfg(slot: u32, name: &str) -> Result<std::path::PathBuf> {
+    let dir = root().join("lobbycfg");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    let path = dir.join(format!("lobby-{slot}.cfg"));
+    std::fs::write(
+        &path,
+        format!(
+            r#"// Written by cs16-native for lobby {slot}; mounted over /xash/cstrike/server.cfg.
+// Tuned for smooth play on a home network and over the internet.
+hostname "{name}"
+sv_lan 0
+sys_ticrate 100
+fps_max 100
+sv_maxrate 100000
+sv_minrate 25000
+sv_maxupdaterate 101
+sv_minupdaterate 30
+sv_unlag 1
+sv_maxunlag 0.5
+sv_unlagsamples 1
+mp_friendlyfire 0
+mp_autoteambalance 1
+mp_limitteams 2
+mp_timelimit 30
+mp_freezetime 3
+mp_roundtime 3
+mp_buytime 0.5
+sv_allowupload 0
+sv_allowdownload 0
+"#
+        ),
+    )
+    .map_err(|e| e.to_string())?;
+    Ok(path)
 }
 
 pub fn close_lobby(slot: u32) -> Result<()> {
