@@ -156,6 +156,8 @@ cl_updaterate "101"
 cl_cmdrate "100"
 rate "100000"
 ex_interp "0.01"
+// uncapped rendering: vsync off, 200 fps (the engine's cap without fps_override)
+gl_vsync "0"
 fps_max "200"
 "#,
         )

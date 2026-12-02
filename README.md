@@ -67,3 +67,20 @@ userdata/   everything the game writes: config.cfg, screenshots (gitignored)
 
 In-game defaults live in `userdata/cstrike/userconfig.cfg` (console on **F1**,
 static crosshair, 100-tick rates) — edit freely, it runs on every launch.
+
+## Performance
+
+Everything is tuned for 100-tick play out of the box:
+
+- **Server** — each lobby gets its own `server.cfg` (written to `lobbycfg/`,
+  mounted over the image's): the lobby's real name in server browsers, and the
+  image's proven settings — `sv_maxrate 100000`, `sv_maxupdaterate 101`, lag
+  compensation (`sv_unlag 1`), `sys_ticrate 100`. Edit the template in
+  `src/docker.rs` to change server behavior for new lobbies.
+- **Client** — `userdata/cstrike/userconfig.cfg` runs every launch:
+  `rate 100000`, `cl_updaterate 101`, `cl_cmdrate 100`, `ex_interp 0.01`,
+  `gl_vsync 0`, `fps_max 200`. The engine caps at 200 fps; add
+  `fps_override 1` there to go higher. If you prefer no tearing over minimum
+  latency, set `gl_vsync 1`.
+- The dedicated servers are native ARM64 (no emulation) and idle at well under
+  1% CPU; the client engine is a native arm64 build, no Rosetta involved.
