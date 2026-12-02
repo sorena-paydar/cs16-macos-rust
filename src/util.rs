@@ -4,8 +4,17 @@ use std::process::{Command, Stdio};
 
 pub type Result<T> = std::result::Result<T, String>;
 
-/// Project root: the cs16-native folder this tool was built from.
+/// Project root: the folder holding this crate. Resolved from the running
+/// executable (target/<profile>/cs16-native), so renaming or moving the
+/// folder keeps working; the compile-time path is only a fallback.
 pub fn root() -> PathBuf {
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(r) = exe.parent().and_then(|p| p.parent()).and_then(|p| p.parent()) {
+            if r.join("Cargo.toml").exists() {
+                return r.to_path_buf();
+            }
+        }
+    }
     PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 }
 

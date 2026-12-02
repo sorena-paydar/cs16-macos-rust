@@ -1,4 +1,6 @@
-# cs16-native — Counter-Strike 1.6, native on macOS
+# cs16-macos-rust — Counter-Strike 1.6, native on macOS
+
+The command itself keeps the short name `cs16-native`.
 
 The native macOS (Apple Silicon) version of the CS 1.6 lobby setup in
 `../cs16-browser`. Instead of running the game as WebAssembly in a browser tab,
