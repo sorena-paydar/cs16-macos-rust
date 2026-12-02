@@ -1,0 +1,67 @@
+# cs16-native — Counter-Strike 1.6, native on macOS
+
+The native macOS (Apple Silicon) version of the CS 1.6 lobby setup in
+`../cs16-browser`. Instead of running the game as WebAssembly in a browser tab,
+the real engine runs as a native arm64 app — no browser, no Rosetta, no Wine —
+with much better performance, raw mouse input and native fullscreen.
+
+Built from:
+
+- **[Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs)** — the engine (GoldSrc-compatible, native arm64)
+- **[CS16Client](https://github.com/Velaron/cs16-client)** — the reverse-engineered Counter-Strike game code
+- A Rust launcher (this crate) that builds the engine once, manages lobbies and starts the game
+
+The build recipe (pinned engine/client versions, macOS quirks like the
+`filesystem_stdio` link) follows the proven
+[7tg/cs16-macos-arm64](https://github.com/7tg/cs16-macos-arm64) setup.
+
+## Use
+
+```sh
+cargo build --release
+./target/release/cs16-native            # open (or join) the main lobby and play
+```
+
+| Command | What it does |
+|---|---|
+| `cs16-native` | Ensure engine + lobby exist, launch the game into it |
+| `cs16-native play [slot]` | Launch into lobby *slot* |
+| `cs16-native join <host[:port]>` | Connect to any CS 1.6 server (a friend's Mac) |
+| `cs16-native menu` | Launch to the main menu, no server |
+| `cs16-native lobbies` | List lobbies |
+| `cs16-native create [name] [map] [players]` | Open a new lobby |
+| `cs16-native close <slot>` | Close one lobby |
+| `cs16-native stop` | Stop all CS servers/containers |
+| `cs16-native setup` | Install the native engine (runs automatically when needed) |
+| `cs16-native setup --source` | Build the engine from the pinned sources instead |
+
+`setup` downloads the pinned, checksum-verified engine release (~21 MB, no
+Valve data in it), unpacks it into `engine/` and links in the game data from
+`../game` (unpacking `../cs16-browser/gamefiles.zip` first if needed). After
+that, launching is instant. `setup --source` compiles the same pinned engine
+and client versions from source instead (installs cmake/sdl3/freetype/libpng
+via Homebrew; takes a few minutes).
+
+## Plays together with the browser version
+
+Lobbies are the **same Docker dedicated servers** (`cs16-server:arm64`, UDP
+`27100+slot`, same labels, same `../game` data mount) the browser version uses,
+so:
+
+- a lobby opened here shows up on the browser lobby page, and vice versa;
+- native and browser players fight on the same server;
+- friends on your Wi-Fi who have this folder join with
+  `cs16-native join <your-ip>:<port>`, everyone else uses the browser link.
+
+## Layout
+
+```
+src/        the Rust launcher
+vendor/     the downloaded engine release (and sources, with --source) (gitignored)
+engine/     built arm64 engine + game libs, with symlinks into ../game (gitignored)
+userdata/   everything the game writes: config.cfg, screenshots (gitignored)
+../game/    valve/ + cstrike/ game data, shared with the Docker servers
+```
+
+In-game defaults live in `userdata/cstrike/userconfig.cfg` (console on **F1**,
+static crosshair, 100-tick rates) — edit freely, it runs on every launch.
