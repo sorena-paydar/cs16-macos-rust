@@ -6,7 +6,7 @@ hosts multiplayer lobbies as Docker dedicated servers, and starts the game.
 Just playing? Grab **CS16.dmg** from
 [Releases](../../releases) — no repo, Homebrew or Docker needed.
 
-The launcher is MIT; the engine and client it installs are GPL projects, credited below.
+The engine and client it installs are GPL projects, credited below.
 
 Built from:
 
