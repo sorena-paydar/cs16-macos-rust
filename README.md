@@ -6,10 +6,7 @@ hosts multiplayer lobbies as Docker dedicated servers, and starts the game.
 Just playing? Grab **CS16.dmg** from
 [Releases](../../releases) — no repo, Homebrew or Docker needed.
 
-This repo is **private**: its DMG and releases carry the owner's own game
-data for personal use. The publishable, Valve-data-free build is
-`cs16-native dmg --public` (see [Game data](#game-data)). The launcher is
-MIT; the engine and client it installs are GPL projects, credited below.
+The launcher is MIT; the engine and client it installs are GPL projects, credited below.
 
 Built from:
 
